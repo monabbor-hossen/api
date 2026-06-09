@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deploy Guide – api.mbhgoldenglobal.com</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161922;
+    --surface2: #1e2230;
+    --border: #2a2f3f;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --accent3: #ff6b6b;
+    --accent4: #ffa94d;
+    --text: #e8eaf0;
+    --muted: #8b92a8;
+    --code-bg: #111318;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #1a1040 0%, #0d1a2e 50%, #0d0f14 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(108,99,255,.15) 0%, transparent 70%);
+    top: -200px; left: 50%; transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(108,99,255,.15);
+    border: 1px solid rgba(108,99,255,.4);
+    color: #a78bfa;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    font-size: 2.6rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .hero p {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 560px;
+    margin: 0 auto 24px;
+  }
+  .domain-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,170,.1);
+    border: 1px solid rgba(0,212,170,.3);
+    color: var(--accent2);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .85rem;
+    padding: 8px 20px;
+    border-radius: 30px;
+  }
+  .domain-pill::before { content: '🌐'; }
+  /* Layout */
+  .container { max-width: 900px; margin: 0 auto; padding: 48px 24px; }
+  /* Timeline */
+  .timeline { position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 26px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent) 0%, var(--accent2) 100%);
+    opacity: .3;
+  }
+  .step {
+    position: relative;
+    padding-left: 70px;
+    margin-bottom: 44px;
+  }
+  .step-num {
+    position: absolute;
+    left: 0; top: 0;
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: .95rem;
+    border: 2px solid;
+    background: var(--bg);
+    z-index: 1;
+  }
+  .step:nth-child(1) .step-num { border-color: var(--accent); color: var(--accent); }
+  .step:nth-child(2) .step-num { border-color: var(--accent2); color: var(--accent2); }
+  .step:nth-child(3) .step-num { border-color: var(--accent4); color: var(--accent4); }
+  .step:nth-child(4) .step-num { border-color: #ff6b9d; color: #ff6b9d; }
+  .step:nth-child(5) .step-num { border-color: var(--accent2); color: var(--accent2); }
+  .step:nth-child(6) .step-num { border-color: var(--accent); color: var(--accent); }
+  .step:nth-child(7) .step-num { border-color: var(--accent4); color: var(--accent4); }
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    transition: border-color .25s, transform .25s;
+  }
+  .step-card:hover {
+    border-color: rgba(108,99,255,.4);
+    transform: translateY(-2px);
+  }
+  .step-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .step-title .icon { font-size: 1.3rem; }
+  .step p, .step li { color: var(--muted); font-size: .92rem; margin-bottom: 6px; }
+  .step ul { padding-left: 18px; }
+  .step li { margin-bottom: 4px; }
+  /* Code blocks */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 14px 0;
+  }
+  .code-header {
+    background: var(--surface2);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-label {
+    font-size: .72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+  .code-dots { display: flex; gap: 5px; }
+  .code-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .code-dots span:nth-child(1) { background: #ff6b6b; }
+  .code-dots span:nth-child(2) { background: var(--accent4); }
+  .code-dots span:nth-child(3) { background: var(--accent2); }
+  pre {
+    padding: 18px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .82rem;
+    overflow-x: auto;
+    color: #c9d1d9;
+    line-height: 1.8;
+  }
+  pre .cmd { color: #79c0ff; }
+  pre .cmt { color: #6a737d; font-style: italic; }
+  pre .kw { color: #ff7b72; }
+  pre .str { color: #a5d6ff; }
+  pre .val { color: var(--accent4); }
+  /* Alert boxes */
+  .alert {
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: .875rem;
+  }
+  .alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+  .alert.warning { background: rgba(255,169,77,.08); border: 1px solid rgba(255,169,77,.25); color: #ffd39b; }
+  .alert.info { background: rgba(108,99,255,.08); border: 1px solid rgba(108,99,255,.25); color: #c4bcff; }
+  .alert.success { background: rgba(0,212,170,.08); border: 1px solid rgba(0,212,170,.25); color: #80e9d5; }
+  .alert.danger { background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.25); color: #ffb3b3; }
+  /* Endpoint table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: .85rem;
+  }
+  th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(42,47,63,.5);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,.02); }
+  .method {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .75rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+  .get { background: rgba(0,212,170,.15); color: var(--accent2); }
+  .post { background: rgba(108,99,255,.15); color: #a78bfa; }
+  .put { background: rgba(255,169,77,.15); color: var(--accent4); }
+  .del { background: rgba(255,107,107,.15); color: var(--accent3); }
+  .url-code { font-family: 'JetBrains Mono', monospace; font-size: .8rem; color: #79c0ff; }
+  /* Section label */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 52px 0 28px;
+  }
+  .section-label h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 36px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: .82rem;
+  }
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge">🚀 Deployment Guide</div>
+  <h1>Deploy to Hostinger</h1>
+  <p>Step-by-step guide to deploy your Laravel REST API on Hostinger's public_html via SSH.</p>
+  <div class="domain-pill">https://api.mbhgoldenglobal.com</div>
+</div>
+
+<div class="container">
+
+  <div class="section-label"><h2>📋 Pre-flight Checklist</h2></div>
+
+  <div class="alert info">
+    <span class="alert-icon">ℹ️</span>
+    <div>Make sure you have: <strong>SSH access</strong> to Hostinger, <strong>MySQL database</strong> created in hPanel, and your <strong>local project</strong> ready at <code>/opt/lampp/htdocs/api/my-api/</code></div>
+  </div>
+
+  <div class="section-label"><h2>🔧 Deployment Steps</h2></div>
+
+  <div class="timeline">
+
+    <!-- STEP 1 -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-card">
+        <div class="step-title"><span class="icon">🗄️</span> Create MySQL Database in hPanel</div>
+        <p>Before uploading files, set up the database on Hostinger:</p>
+        <ul>
+          <li>Log in to <strong>hPanel → MySQL Databases</strong></li>
+          <li>Create a new database, e.g. <code>u508236615_apidb</code></li>
+          <li>Create a user with a strong password</li>
+          <li>Add the user to the database with <strong>All Privileges</strong></li>
+          <li>Save the credentials — you'll need them for <code>.env</code></li>
+        </ul>
+        <div class="alert warning">
+          <span class="alert-icon">⚠️</span>
+          Hostinger MySQL host is usually <strong>127.0.0.1</strong> when connecting via SSH on the same server.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-card">
+        <div class="step-title"><span class="icon">📁</span> Prepare .htaccess in public_html</div>
+        <p>Since Laravel's entry point is <code>public/index.php</code>, you need to route all traffic through it. Create <code>public_html/.htaccess</code>:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">public_html/.htaccess</span>
+            <div class="code-dots"><span></span><span></span><span></span></div>
+          </div>
+          <pre><span class="kw">Options</span> -MultiViews -Indexes
+<span class="kw">RewriteEngine</span> On
+<span class="kw">RewriteCond</span> %{REQUEST_FILENAME} !-d
+<span class="kw">RewriteCond</span> %{REQUEST_FILENAME} !-f
+<span class="kw">RewriteRule</span> ^ index.php [L]</pre>
+        </div>
+        <div class="alert info">
+          <span class="alert-icon">💡</span>
+          This <code>.htaccess</code> stays in <code>public_html/</code> (root), <strong>not</strong> inside the <code>my-api</code> folder.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-card">
+        <div class="step-title"><span class="icon">📦</span> Upload Project via SSH/SCP</div>
+        <p>Run these commands from your <strong>local machine</strong> terminal:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">Local Terminal</span>
+            <div class="code-dots"><span></span><span></span><span></span></div>
+          </div>
+          <pre><span class="cmt"># 1. Go to your project directory</span>
+<span class="cmd">cd /opt/lampp/htdocs/api</span>
+
+<span class="cmt"># 2. Create a clean zip (exclude dev/local files)</span>
+<span class="cmd">zip -r my-api.zip my-api \
+  --exclude "my-api/.git/*" \
+  --exclude "my-api/node_modules/*" \
+  --exclude "my-api/vendor/*" \
+  --exclude "my-api/.env" \
+  --exclude "my-api/database/database.sqlite"</span>
+
+<span class="cmt"># 3. Upload zip to Hostinger via SCP</span>
+<span class="cmd">scp -P 65002 my-api.zip u508236615@147.93.101.9:~/public_html/</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-card">
+        <div class="step-title"><span class="icon">🖥️</span> SSH Into Server & Extract</div>
+        <p>Connect via SSH and set up the project on the server:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">SSH – Server Terminal</span>
+            <div class="code-dots"><span></span><span></span><span></span></div>
+          </div>
+          <pre><span class="cmt"># Connect</span>
+<span class="cmd">ssh -p 65002 u508236615@147.93.101.9</span>
+
+<span class="cmt"># Navigate to public_html</span>
+<span class="cmd">cd ~/public_html</span>
+
+<span class="cmt"># Extract the zip</span>
+<span class="cmd">unzip my-api.zip</span>
+
+<span class="cmt"># Move all files from my-api/public into public_html root</span>
+<span class="cmd">cp -r my-api/public/. ./</span>
+
+<span class="cmt"># Fix index.php paths to point to the right location</span>
+<span class="cmt"># Open index.php and update the two require paths:</span>
+<span class="cmd">nano index.php</span></pre>
+        </div>
+        <p>Inside <code>index.php</code>, update these two lines:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">public_html/index.php – Edit paths</span>
+            <div class="code-dots"><span></span><span></span><span></span></div>
+          </div>
+          <pre><span class="cmt"># CHANGE from:</span>
+require __DIR__.<span class="str">'/../vendor/autoload.php'</span>;
+<span class="val">$app</span> = require_once __DIR__.<span class="str">'/../bootstrap/app.php'</span>;
+
+<span class="cmt"># CHANGE to:</span>
+require __DIR__.<span class="str">'/my-api/vendor/autoload.php'</span>;
+<span class="val">$app</span> = require_once __DIR__.<span class="str">'/my-api/bootstrap/app.php'</span>;</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-card">
+        <div class="step-title"><span class="icon">⚙️</span> Install Dependencies & Configure .env</div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">SSH – Inside my-api folder</span>
+            <div class="code-dots"><span></span><span></span><span></span></div>
+          </div>
+          <pre><span class="cmd">cd ~/public_html/my-api</span>
+
+<span class="cmt"># Install Composer dependencies (production only)</span>
+<span class="cmd">composer install --no-dev --optimize-autoloader</span>
+
+<span class="cmt"># Create .env from example</span>
+<span class="cmd">cp .env.example .env</span>
+
+<span class="cmt"># Edit .env with your production values</span>
+<span class="cmd">nano .env</span></pre>
+        </div>
+        <p>Set these values in your <code>.env</code> file:</p>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">my-api/.env</span>
+            <div class="code-dots"><span></span><span></span><span></span></div>
+          </div>
+          <pre><span class="val">APP_NAME</span>=MBHGoldenGlobalAPI
+<span class="val">APP_ENV</span>=production
+<span class="val">APP_KEY</span>=                          <span class="cmt"># generated next step</span>
+<span class="val">APP_DEBUG</span>=false
+<span class="val">APP_URL</span>=<span class="str">https://api.mbhgoldenglobal.com</span>
+
+<span class="val">DB_CONNECTION</span>=mysql
+<span class="val">DB_HOST</span>=<span class="str">127.0.0.1</span>
+<span class="val">DB_PORT</span>=<span class="str">3306</span>
+<span class="val">DB_DATABASE</span>=<span class="str">u508236615_apidb</span>
+<span class="val">DB_USERNAME</span>=<span class="str">u508236615_apiuser</span>
+<span class="val">DB_PASSWORD</span>=<span class="str">YOUR_DB_PASSWORD</span>
+
+<span class="val">SESSION_DRIVER</span>=file
+<span class="val">CACHE_STORE</span>=file
+<span class="val">QUEUE_CONNECTION</span>=sync</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-card">
+        <div class="step-title"><span class="icon">🔑</span> Generate Key & Run Migrations</div>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-label">SSH – Inside my-api/</span>
+            <div class="code-dots"><span></span><span></span><span></span></div>
+          </div>
+          <pre><span class="cmt"># Generate application key</span>
+<span class="cmd">php artisan key:generate</span>
+
+<span class="cmt"># Run database migrations (creates people table, etc.)</span>
+<span class="cmd">php artisan migrate --force</span>
+
+<span class="cmt"># Cache config for performance</span>
+<span class="cmd">php artisan config:cache</span>
+<span class="cmd">php artisan route:cache</span>
+
+<span class="cmt"># Fix storage permissions</span>
+<span class="cmd">chmod -R 775 storage bootstrap/cache</span>
+
+<span class="cmt"># Create storage symlink</span>
+<span class="cmd">php artisan storage:link</span></pre>
+        </div>
+        <div class="alert success">
+          <span class="alert-icon">✅</span>
+          After migrations run, your <code>people</code> table (id, name, age, timestamps) will be created in MySQL.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="step">
+      <div class="step-num">7</div>
+      <div class="step-card">
+        <div class="step-title"><span class="icon">🌐</span> Point Domain to public_html</div>
+        <ul>
+          <li>Go to <strong>hPanel → Domains → Manage</strong></li>
+          <li>Ensure <code>api.mbhgoldenglobal.com</code> points to <code>public_html</code></li>
+          <li>Enable <strong>SSL (HTTPS)</strong> via hPanel → SSL → Let's Encrypt</li>
+        </ul>
+        <div class="alert warning">
+          <span class="alert-icon">⚠️</span>
+          If using a subdomain, make sure the DNS A record points to your Hostinger server IP <strong>147.93.101.9</strong>
+        </div>
+        <div class="alert success">
+          <span class="alert-icon">🎉</span>
+          Your API is now live at <strong>https://api.mbhgoldenglobal.com/api/people</strong>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /timeline -->
+
+  <div class="section-label"><h2>🔌 API Endpoints</h2></div>
+  <p style="color:var(--muted);margin-bottom:16px;font-size:.9rem;">Base URL: <code style="color:#79c0ff">https://api.mbhgoldenglobal.com/api</code></p>
+  <div class="code-block">
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="method get">GET</span></td><td class="url-code">/api/people</td><td>List all people</td></tr>
+        <tr><td><span class="method post">POST</span></td><td class="url-code">/api/people</td><td>Create a person</td></tr>
+        <tr><td><span class="method get">GET</span></td><td class="url-code">/api/people/{id}</td><td>Get one person</td></tr>
+        <tr><td><span class="method put">PUT</span></td><td class="url-code">/api/people/{id}</td><td>Update a person</td></tr>
+        <tr><td><span class="method del">DELETE</span></td><td class="url-code">/api/people/{id}</td><td>Delete a person</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-label"><h2>🔁 Quick Update (Re-deploy)</h2></div>
+  <p style="color:var(--muted);margin-bottom:14px;font-size:.9rem;">After making code changes locally, run this to update the server:</p>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-label">Local Terminal – One-command redeploy</span>
+      <div class="code-dots"><span></span><span></span><span></span></div>
+    </div>
+    <pre><span class="cmt"># Re-zip & upload</span>
+<span class="cmd">cd /opt/lampp/htdocs/api && \
+zip -r my-api.zip my-api --exclude "my-api/.git/*" --exclude "my-api/node_modules/*" --exclude "my-api/vendor/*" --exclude "my-api/.env" && \
+scp -P 65002 my-api.zip u508236615@147.93.101.9:~/public_html/</span>
+
+<span class="cmt"># Then SSH in and update</span>
+<span class="cmd">ssh -p 65002 u508236615@147.93.101.9 "cd ~/public_html && \
+  rm -rf my-api_old && mv my-api my-api_old && \
+  unzip -o my-api.zip && \
+  cp my-api_old/.env my-api/.env && \
+  cd my-api && composer install --no-dev -o && \
+  php artisan migrate --force && \
+  php artisan config:cache && php artisan route:cache"</span></pre>
+  </div>
+
+  <div class="alert danger" style="margin-top:24px;">
+    <span class="alert-icon">🛡️</span>
+    <div>Never commit your <code>.env</code> file. Always keep <code>APP_DEBUG=false</code> in production to prevent leaking sensitive data.</div>
+  </div>
+
+</div>
+
+<footer>
+  Deployment guide for <span>https://api.mbhgoldenglobal.com</span> &nbsp;|&nbsp; Laravel 12 REST API &nbsp;|&nbsp; Hostinger Shared Hosting
+</footer>
+
+</body>
+</html>

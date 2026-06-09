@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laravel API — Project Structure Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0b0f1a;--surface:#111827;--glass:rgba(255,255,255,0.04);
+      --border:rgba(255,255,255,0.08);--primary:#7c3aed;--primary-l:#a78bfa;
+      --accent:#06b6d4;--green:#10b981;--yellow:#f59e0b;--red:#f43f5e;
+      --text:#e2e8f0;--muted:#64748b;--code-bg:#0d1117;
+    }
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;line-height:1.7;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(124,58,237,0.18) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 110%,rgba(6,182,212,0.12) 0%,transparent 60%);pointer-events:none;z-index:0}
+    body::after{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,0.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0}
+
+    header{position:relative;z-index:10;padding:64px 24px 40px;text-align:center}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.35);color:var(--primary-l);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:6px 16px;border-radius:100px;margin-bottom:24px}
+    .badge-dot{width:6px;height:6px;border-radius:50%;background:var(--primary-l);animation:pulse 2s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+    h1{font-size:clamp(1.8rem,4vw,3rem);font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-bottom:12px;background:linear-gradient(135deg,#fff 0%,var(--primary-l) 50%,var(--accent) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .subtitle{font-size:.95rem;color:var(--muted);max-width:500px;margin:0 auto}
+
+    .container{position:relative;z-index:10;max-width:1000px;margin:0 auto;padding:0 24px 100px}
+
+    /* ── Section title ── */
+    .section-title{display:flex;align-items:center;gap:12px;margin:48px 0 20px}
+    .section-title h2{font-size:1.1rem;font-weight:600;color:#fff}
+    .section-line{flex:1;height:1px;background:var(--border)}
+    .section-icon{font-size:18px}
+
+    /* ── Grid ── */
+    .grid{display:grid;gap:16px}
+    .grid-2{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+    .grid-3{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+
+    /* ── Card ── */
+    .card{background:var(--glass);border:1px solid var(--border);border-radius:16px;padding:24px;backdrop-filter:blur(16px);transition:border-color .3s,box-shadow .3s,transform .3s;opacity:0;transform:translateY(20px);animation:fadeUp .5s ease forwards}
+    .card:hover{border-color:rgba(124,58,237,.4);box-shadow:0 0 32px rgba(124,58,237,.08);transform:translateY(-2px)}
+    @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+    .card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+    .card-icon{font-size:20px}
+    .card-title{font-size:.95rem;font-weight:600;color:#fff}
+    .card-path{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--primary-l);background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.2);padding:2px 8px;border-radius:6px;margin-bottom:10px;display:inline-block}
+    .card p{font-size:.84rem;color:#94a3b8;line-height:1.6}
+
+    /* ── Tag badges ── */
+    .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 10px;border-radius:100px;margin-bottom:10px}
+    .tag-folder{background:rgba(245,158,11,.12);color:#fcd34d;border:1px solid rgba(245,158,11,.25)}
+    .tag-file{background:rgba(6,182,212,.12);color:#67e8f9;border:1px solid rgba(6,182,212,.25)}
+    .tag-fn{background:rgba(16,185,129,.12);color:#6ee7b7;border:1px solid rgba(16,185,129,.25)}
+
+    /* ── Method HTTP tags ── */
+    .method{display:inline-block;font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;padding:2px 8px;border-radius:4px;margin-right:6px}
+    .get{background:rgba(16,185,129,.2);color:#6ee7b7}
+    .post{background:rgba(124,58,237,.2);color:#c4b5fd}
+    .put{background:rgba(245,158,11,.2);color:#fcd34d}
+    .del{background:rgba(244,63,94,.2);color:#fda4af}
+
+    /* ── Tree ── */
+    .tree{background:var(--code-bg);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+    .tree-header{display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.02)}
+    .tree-dots span{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px}
+    .tree-dots span:nth-child(1){background:#ff5f57}
+    .tree-dots span:nth-child(2){background:#ffbd2e}
+    .tree-dots span:nth-child(3){background:#28c940}
+    .tree pre{padding:20px 24px;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:2;color:#a9b1d6;overflow-x:auto}
+    .tree pre .folder{color:#a78bfa}
+    .tree pre .file{color:#7dd3fc}
+    .tree pre .note{color:#4b5563}
+
+    /* ── Function table ── */
+    .fn-table{width:100%;border-collapse:collapse}
+    .fn-table th{text-align:left;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:10px 16px;border-bottom:1px solid var(--border)}
+    .fn-table td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.04);font-size:.85rem;vertical-align:top}
+    .fn-table tr:last-child td{border-bottom:none}
+    .fn-table tr:hover td{background:rgba(255,255,255,.02)}
+    .fn-name{font-family:'JetBrains Mono',monospace;color:#c4b5fd;font-size:.82rem}
+    .fn-desc{color:#94a3b8}
+    .fn-why{color:#64748b;font-size:.8rem}
+
+    code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:rgba(124,58,237,.15);color:var(--primary-l);border:1px solid rgba(124,58,237,.25);padding:1px 6px;border-radius:5px}
+
+    /* stagger */
+    .card:nth-child(1){animation-delay:.04s}.card:nth-child(2){animation-delay:.08s}
+    .card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.16s}
+    .card:nth-child(5){animation-delay:.20s}.card:nth-child(6){animation-delay:.24s}
+    .card:nth-child(7){animation-delay:.28s}.card:nth-child(8){animation-delay:.32s}
+    .card:nth-child(9){animation-delay:.36s}
+
+    @media(max-width:600px){.grid-2,.grid-3{grid-template-columns:1fr}.fn-table td:last-child{display:none}}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge"><span class="badge-dot"></span>Laravel REST API</div>
+  <h1>Project Structure Guide</h1>
+  <p class="subtitle">Every folder, file, and function — what it does and why it exists.</p>
+</header>
+
+<main class="container">
+
+  <!-- ── FOLDER TREE ── -->
+  <div class="section-title">
+    <span class="section-icon">🗂️</span>
+    <h2>Project Tree</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="tree" style="animation:fadeUp .4s ease forwards;opacity:0">
+    <div class="tree-header">
+      <div class="tree-dots"><span></span><span></span><span></span></div>
+      <span style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace">my-api/</span>
+    </div>
+    <pre>
+<span class="folder">├── app/</span>                       <span class="note"># Core application logic</span>
+<span class="folder">│   ├── Http/</span>
+<span class="folder">│   │   └── Controllers/</span>
+<span class="file">│   │       └── PersonController.php</span>   <span class="note"># CRUD logic for /api/people</span>
+<span class="folder">│   ├── Models/</span>
+<span class="file">│   │   └── Person.php</span>               <span class="note"># Eloquent model → people table</span>
+<span class="folder">│   └── Providers/</span>                   <span class="note"># Boot services on startup</span>
+<span class="folder">├── bootstrap/</span>                       <span class="note"># App bootstrapping &amp; cache</span>
+<span class="folder">├── config/</span>                          <span class="note"># app, database, auth settings</span>
+<span class="folder">├── database/</span>
+<span class="folder">│   ├── migrations/</span>
+<span class="file">│   │   └── ..._create_people_table.php</span>  <span class="note"># Creates people table</span>
+<span class="folder">│   ├── factories/</span>                   <span class="note"># Fake data for testing</span>
+<span class="folder">│   └── seeders/</span>                     <span class="note"># Seed initial data</span>
+<span class="folder">├── public/</span>
+<span class="file">│   └── index.php</span>                    <span class="note"># Web entry point (only this is public)</span>
+<span class="folder">├── routes/</span>
+<span class="file">│   ├── api.php</span>                      <span class="note"># API routes (/api/...)</span>
+<span class="file">│   └── web.php</span>                      <span class="note"># Web/browser routes</span>
+<span class="folder">├── storage/</span>                         <span class="note"># Logs, cache, uploaded files</span>
+<span class="folder">├── vendor/</span>                          <span class="note"># Composer packages (don't edit)</span>
+<span class="file">├── .env</span>                             <span class="note"># Secret config (DB, keys)</span>
+<span class="file">├── artisan</span>                          <span class="note"># CLI tool: php artisan ...</span>
+<span class="file">└── composer.json</span>                    <span class="note"># PHP dependency definitions</span>
+    </pre>
+  </div>
+
+  <!-- ── KEY FOLDERS ── -->
+  <div class="section-title">
+    <span class="section-icon">📁</span>
+    <h2>Key Folders</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">⚙️</span><span class="card-title">app/</span></div>
+      <div class="card-path">app/</div>
+      <p>The heart of your app. All business logic lives here — models, controllers, middleware, and service providers.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">🎮</span><span class="card-title">app/Http/Controllers/</span></div>
+      <div class="card-path">app/Http/Controllers/</div>
+      <p>Handles incoming HTTP requests. Each controller groups related actions (index, store, show, update, destroy) for a resource.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">🗃️</span><span class="card-title">app/Models/</span></div>
+      <div class="card-path">app/Models/</div>
+      <p>Eloquent ORM classes. Each model maps to a database table. Used to query, create, update, and delete records cleanly.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">🗄️</span><span class="card-title">database/migrations/</span></div>
+      <div class="card-path">database/migrations/</div>
+      <p>Version-controlled schema definitions. Each file creates or modifies a table. Run with <code>php artisan migrate</code>.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">🛣️</span><span class="card-title">routes/</span></div>
+      <div class="card-path">routes/</div>
+      <p><code>api.php</code> defines all REST endpoints. <code>Route::apiResource()</code> auto-generates all 5 CRUD routes for a controller.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">🌐</span><span class="card-title">public/</span></div>
+      <div class="card-path">public/</div>
+      <p>The only folder exposed to the web server. <code>index.php</code> is the single entry point — all requests are funnelled through it.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">📦</span><span class="card-title">vendor/</span></div>
+      <div class="card-path">vendor/</div>
+      <p>All Composer packages (Laravel framework, Sanctum, etc.). Auto-generated — never edit manually. Add to <code>.gitignore</code>.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-folder">Folder</div>
+      <div class="card-head"><span class="card-icon">💾</span><span class="card-title">storage/</span></div>
+      <div class="card-path">storage/</div>
+      <p>Stores logs (<code>storage/logs/laravel.log</code>), compiled views, sessions, and file uploads. Must be writable by the server.</p>
+    </div>
+  </div>
+
+  <!-- ── KEY FILES ── -->
+  <div class="section-title">
+    <span class="section-icon">📄</span>
+    <h2>Key Files</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="tag tag-file">File</div>
+      <div class="card-head"><span class="card-icon">🔑</span><span class="card-title">.env</span></div>
+      <p>Environment config: DB credentials, app key, debug mode. Never commit to Git. Copied from <code>.env.example</code>.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-file">File</div>
+      <div class="card-head"><span class="card-icon">🛠️</span><span class="card-title">artisan</span></div>
+      <p>Laravel's CLI tool. Used to run migrations, generate files, start the server, and more. Run as <code>php artisan &lt;command&gt;</code>.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-file">File</div>
+      <div class="card-head"><span class="card-icon">📋</span><span class="card-title">composer.json</span></div>
+      <p>Lists PHP package dependencies and autoload rules. Run <code>composer install</code> to fetch all packages defined here.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-file">File</div>
+      <div class="card-head"><span class="card-icon">🛣️</span><span class="card-title">routes/api.php</span></div>
+      <p>Defines all API endpoints. <code>Route::apiResource('people', PersonController::class)</code> auto-creates 5 RESTful routes.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-file">File</div>
+      <div class="card-head"><span class="card-icon">🧩</span><span class="card-title">Person.php (Model)</span></div>
+      <p><code>$fillable</code> protects against mass assignment. Extends <code>Model</code> to get all Eloquent ORM methods for free.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-file">File</div>
+      <div class="card-head"><span class="card-icon">🗂️</span><span class="card-title">Migration File</span></div>
+      <p>Defines <code>people</code> table columns: <code>id</code>, <code>name</code>, <code>age</code>, <code>timestamps</code>. Run <code>php artisan migrate</code> to apply.</p>
+    </div>
+  </div>
+
+  <!-- ── CONTROLLER FUNCTIONS ── -->
+  <div class="section-title">
+    <span class="section-icon">⚡</span>
+    <h2>PersonController — Functions</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card" style="padding:0;overflow:hidden;animation-delay:.1s">
+    <table class="fn-table">
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Function</th>
+          <th>What it does</th>
+          <th>Why we use it</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td><span class="fn-name">index()</span></td>
+          <td class="fn-desc">Returns <code>Person::all()</code> as JSON — all rows from the people table.</td>
+          <td class="fn-why">List all records in the API response.</td>
+        </tr>
+        <tr>
+          <td><span class="method post">POST</span></td>
+          <td><span class="fn-name">store(Request $r)</span></td>
+          <td class="fn-desc">Validates <code>name</code> + <code>age</code>, then calls <code>Person::create()</code>. Returns 201.</td>
+          <td class="fn-why">Create a new person safely with validation.</td>
+        </tr>
+        <tr>
+          <td><span class="method get">GET</span></td>
+          <td><span class="fn-name">show($id)</span></td>
+          <td class="fn-desc">Calls <code>Person::findOrFail($id)</code> — returns record or 404 automatically.</td>
+          <td class="fn-why">Fetch a single record by primary key.</td>
+        </tr>
+        <tr>
+          <td><span class="method put">PUT</span></td>
+          <td><span class="fn-name">update(Request $r, $id)</span></td>
+          <td class="fn-desc">Finds person, validates new data, calls <code>$person->update()</code>.</td>
+          <td class="fn-why">Edit an existing record with new values.</td>
+        </tr>
+        <tr>
+          <td><span class="method del">DELETE</span></td>
+          <td><span class="fn-name">destroy($id)</span></td>
+          <td class="fn-desc">Finds person, calls <code>$person->delete()</code>, returns success message.</td>
+          <td class="fn-why">Remove a record permanently from the DB.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── ARTISAN COMMANDS ── -->
+  <div class="section-title">
+    <span class="section-icon">🖥️</span>
+    <h2>Useful Artisan Commands</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="tag tag-fn">Command</div>
+      <div class="card-head"><span class="card-icon">🚀</span><span class="card-title">php artisan serve</span></div>
+      <p>Starts the local dev server at <code>http://127.0.0.1:8000</code>. Watches for changes automatically.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-fn">Command</div>
+      <div class="card-head"><span class="card-icon">🗄️</span><span class="card-title">php artisan migrate</span></div>
+      <p>Runs all pending migration files and creates/alters database tables based on schema definitions.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-fn">Command</div>
+      <div class="card-head"><span class="card-icon">🔄</span><span class="card-title">php artisan migrate:fresh</span></div>
+      <p>Drops all tables and re-runs migrations from scratch. Useful during development to reset the DB.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-fn">Command</div>
+      <div class="card-head"><span class="card-icon">🧱</span><span class="card-title">php artisan make:model X -mc</span></div>
+      <p>Generates a Model, Migration file, and Controller all at once. <code>-m</code> = migration, <code>-c</code> = controller.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-fn">Command</div>
+      <div class="card-head"><span class="card-icon">📋</span><span class="card-title">php artisan route:list</span></div>
+      <p>Lists every registered route with its HTTP method, URI, and controller action. Great for debugging.</p>
+    </div>
+    <div class="card">
+      <div class="tag tag-fn">Command</div>
+      <div class="card-head"><span class="card-icon">🔑</span><span class="card-title">php artisan key:generate</span></div>
+      <p>Generates a new <code>APP_KEY</code> in <code>.env</code>. Required for encryption and session security.</p>
+    </div>
+  </div>
+
+  <!-- ── HOW A REQUEST FLOWS ── -->
+  <div class="section-title">
+    <span class="section-icon">🔄</span>
+    <h2>How a Request Flows</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card" style="animation-delay:.15s">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:center;padding:8px 0">
+      <div style="text-align:center">
+        <div style="background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);border-radius:12px;padding:14px 20px;font-size:.82rem;font-weight:600;color:#c4b5fd">POST /api/people</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">HTTP Request</div>
+      </div>
+      <div style="color:var(--muted);font-size:1.4rem">→</div>
+      <div style="text-align:center">
+        <div style="background:rgba(6,182,212,.15);border:1px solid rgba(6,182,212,.3);border-radius:12px;padding:14px 20px;font-size:.82rem;font-weight:600;color:#67e8f9">public/index.php</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Entry Point</div>
+      </div>
+      <div style="color:var(--muted);font-size:1.4rem">→</div>
+      <div style="text-align:center">
+        <div style="background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);border-radius:12px;padding:14px 20px;font-size:.82rem;font-weight:600;color:#fcd34d">routes/api.php</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Route Match</div>
+      </div>
+      <div style="color:var(--muted);font-size:1.4rem">→</div>
+      <div style="text-align:center">
+        <div style="background:rgba(124,58,237,.2);border:1px solid rgba(124,58,237,.4);border-radius:12px;padding:14px 20px;font-size:.82rem;font-weight:600;color:#c4b5fd">PersonController<br/>store()</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Controller</div>
+      </div>
+      <div style="color:var(--muted);font-size:1.4rem">→</div>
+      <div style="text-align:center">
+        <div style="background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:14px 20px;font-size:.82rem;font-weight:600;color:#6ee7b7">Person::create()<br/>→ SQLite</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Model + DB</div>
+      </div>
+      <div style="color:var(--muted);font-size:1.4rem">→</div>
+      <div style="text-align:center">
+        <div style="background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);border-radius:12px;padding:14px 20px;font-size:.82rem;font-weight:600;color:#6ee7b7">JSON 201</div>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:6px">Response</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+</body>
+</html>
